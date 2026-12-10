@@ -10,6 +10,9 @@ try {
     Set-Content -LiteralPath $right -Value $before
     $result = pwsh -NoProfile -File $script $left $right | ConvertFrom-Json
     if ($LASTEXITCODE -ne 0 -or $result.before -ne 2) { throw 'Equal lists failed' }
+    Set-Content -LiteralPath $right -Value ($before.Replace('Music','MUSIC'))
+    $result = pwsh -NoProfile -File $script $left $right -CompareFolders | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 1 -or $result.folderChanges.Count -ne 2 -or $result.folderChanges[0].after[0][0] -cne 'MUSIC') { throw 'Folder change missed' }
     Set-Content -LiteralPath $right -Value ($before.Replace('/A"', '/a"'))
     $result = pwsh -NoProfile -File $script $left $right | ConvertFrom-Json
     if ($LASTEXITCODE -ne 1 -or $result.missing[0] -cne 'https://example.org/A' -or $result.duplicates[0].count -ne 2) { throw 'Missing feed or duplicate not detected' }
